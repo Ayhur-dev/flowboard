@@ -1,11 +1,21 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import axios from 'axios'
+
+const status = ref('checking...')
+
+onMounted(async () => {
+  try {
+    const { data } = await axios.get('/api/health')
+    status.value = data.status
+  } catch {
+    status.value = 'unreachable'
+  }
+})
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <main class="flex min-h-screen items-center justify-center">
+    <p class="text-2xl font-semibold">Server status: {{ status }}</p>
+  </main>
 </template>
-
-<style scoped></style>
