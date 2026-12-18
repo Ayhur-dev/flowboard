@@ -2,9 +2,10 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env";
 import { authRouter } from "./routes/auth.routes";
+import { boardRouter } from "./routes/board.routes";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 
 export const app = express();
@@ -26,6 +27,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.use("/api/auth", authLimiter, authRouter);
+app.use("/api/boards", boardRouter);
 
 app.use(notFound);
 app.use(errorHandler);
