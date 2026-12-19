@@ -125,4 +125,6 @@ export async function deleteList(listId: string, userId: string) {
     Card.deleteMany({ list: list._id }),
     List.deleteOne({ _id: list._id }),
   ]);
+
+  return { id: list.id as string, board: list.board.toString() };
 }

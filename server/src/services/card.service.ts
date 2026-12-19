@@ -126,4 +126,10 @@ export async function moveCard(
 export async function deleteCard(cardId: string, userId: string) {
   const { card } = await loadCard(cardId, userId, "member");
   await Card.deleteOne({ _id: card._id });
+
+  return {
+    id: card.id as string,
+    board: card.board.toString(),
+    list: card.list.toString(),
+  };
 }
