@@ -1,3 +1,5 @@
+import * as lists from "../controllers/list.controller";
+import { createListSchema } from "../validators/list.validators";
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { validate } from "../middleware/validate";
@@ -50,4 +52,16 @@ boardRouter.delete(
   "/:boardId/members/:userId",
   validate(memberParams, "params"),
   removeMember,
+);
+
+boardRouter.get(
+  "/:boardId/content",
+  validate(boardParams, "params"),
+  lists.content
+);
+boardRouter.post(
+  "/:boardId/lists",
+  validate(boardParams, "params"),
+  validate(createListSchema),
+  lists.add
 );

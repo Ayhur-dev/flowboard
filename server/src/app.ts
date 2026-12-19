@@ -7,6 +7,8 @@ import { env } from "./config/env";
 import { authRouter } from "./routes/auth.routes";
 import { boardRouter } from "./routes/board.routes";
 import { errorHandler, notFound } from "./middleware/errorHandler";
+import { listRouter } from "./routes/list.routes";
+import { cardRouter } from "./routes/card.routes";
 
 export const app = express();
 
@@ -21,6 +23,8 @@ app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
+app.use("/api/lists", listRouter);
+app.use("/api/cards", cardRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
