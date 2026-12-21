@@ -32,8 +32,13 @@ export const useBoardStore = defineStore('board', () => {
   const flashing = ref(new Set<string>())
   let boardId = ''
   let noticeTimer: number | undefined
+  let leaving = false
 
   const canEdit = computed(() => board.value !== null && board.value.role !== 'viewer')
+  const isAdmin = computed(() => board.value?.role === 'admin')
+  const isOwner = computed(
+    () => board.value !== null && board.value.owner === useAuthStore().user?.id,
+  )
 
   function showNotice(message: string) {
     notice.value = message
@@ -263,6 +268,75 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
+  async function renameBoard(title: string) {
+    if (!board.value) return
+
+    const previous = board.value.title
+    board.value.title = title
+
+    try {
+      await api.patch(`/boards/${boardId}`, { title })
+    } catch (err) {
+      if (board.value) board.value.title = previous
+      showNotice(errorMessage(err))
+    }
+  }
+
+  async function deleteBoard() {
+    try {
+      await api.delete(`/boards/${boardId}`)
+      leaving = true
+      return true
+    } catch (err) {
+      showNotice(errorMessage(err))
+      return false
+    }
+  }
+
+  async function inviteMember(email: string, role: Role) {
+    try {
+      const { data } = await api.post<{ member: Member }>(`/boards/${boardId}/members`, {
+        email,
+        role,
+      })
+      addMember(data.member)
+      return true
+    } catch (err) {
+      showNotice(errorMessage(err))
+      return false
+    }
+  }
+
+  async function changeMemberRole(userId: string, role: Role) {
+    const found = board.value?.members.find((item) => item.id === userId)
+    if (!found) return
+
+    const previous = found.role
+    updateMember({ id: userId, role })
+
+    try {
+      await api.patch(`/boards/${boardId}/members/${userId}`, { role })
+    } catch (err) {
+      updateMember({ id: userId, role: previous })
+      showNotice(errorMessage(err))
+    }
+  }
+
+  async function removeMember(userId: string) {
+    const isSelf = userId === useAuthStore().user?.id
+    if (isSelf) leaving = true
+
+    try {
+      await api.delete(`/boards/${boardId}/members/${userId}`)
+      dropMember(userId)
+      return true
+    } catch (err) {
+      leaving = false
+      showNotice(errorMessage(err))
+      return false
+    }
+  }
+
   const listeners: Record<string, (payload: unknown) => void> = {
     'list:created': (p) => upsertList((p as { list: ListDto }).list),
     'list:updated': (p) => upsertList((p as { list: ListDto }).list),
@@ -291,7 +365,7 @@ export const useBoardStore = defineStore('board', () => {
       closed.value = 'deleted'
     },
     'board:access-revoked': (p) => {
-      if ((p as { boardId: string }).boardId === boardId) closed.value = 'revoked'
+      if (!leaving && (p as { boardId: string }).boardId === boardId) closed.value = 'revoked'
     },
     'member:added': (p) => addMember((p as { member: Member }).member),
     'member:updated': (p) => updateMember((p as { member: { id: string; role: Role } }).member),
@@ -359,6 +433,8 @@ export const useBoardStore = defineStore('board', () => {
     online,
     flashing,
     canEdit,
+    isAdmin,
+    isOwner,
     showNotice,
     findCard,
     setCards,
@@ -374,5 +450,10 @@ export const useBoardStore = defineStore('board', () => {
     updateCard,
     deleteCard,
     commitCardMove,
+    renameBoard,
+    deleteBoard,
+    inviteMember,
+    changeMemberRole,
+    removeMember,
   }
 })
