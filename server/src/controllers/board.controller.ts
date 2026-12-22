@@ -7,6 +7,7 @@ import {
   listBoards,
   removeBoardMember,
   renameBoard,
+  setBackground,
   updateBoardMemberRole,
 } from "../services/board.service";
 import { currentUserId, getParam, socketId } from "../utils/params";
@@ -39,6 +40,18 @@ export async function rename(req: Request, res: Response) {
     boardId,
     "board:updated",
     { boardId, title: board.title },
+    socketId(req),
+  );
+  res.json({ board });
+}
+
+export async function background(req: Request, res: Response) {
+  const boardId = getParam(req, "boardId");
+  const board = await setBackground(boardId, currentUserId(req), req.body);
+  emitToBoard(
+    boardId,
+    "board:background",
+    { boardId, background: board.background },
     socketId(req),
   );
   res.json({ board });

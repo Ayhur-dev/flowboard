@@ -8,12 +8,21 @@ import { getBoardForUser, Role } from "./permissions";
 import {
   AddMemberInput,
   CreateBoardInput,
+  UpdateBackgroundInput,
   UpdateBoardInput,
   UpdateMemberInput,
 } from "../validators/board.validators";
 
-function summary(board: { id: string; title: string }, role: Role) {
-  return { id: board.id, title: board.title, role };
+function summary(
+  board: { id: string; title: string; background?: string | null },
+  role: Role,
+) {
+  return {
+    id: board.id,
+    title: board.title,
+    background: board.background ?? "default",
+    role,
+  };
 }
 
 export async function createBoard(userId: string, input: CreateBoardInput) {
@@ -165,4 +174,15 @@ export async function removeBoardMember(
     { board: board._id },
     { $pull: { assignees: targetId } },
   );
+}
+
+export async function setBackground(
+  boardId: string,
+  userId: string,
+  input: UpdateBackgroundInput
+) {
+  const { board, role } = await getBoardForUser(boardId, userId, "admin");
+  board.background = input.background;
+  await board.save();
+  return summary(board, role);
 }

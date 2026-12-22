@@ -1,5 +1,3 @@
-import * as lists from "../controllers/list.controller";
-import { createListSchema } from "../validators/list.validators";
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { validate } from "../middleware/validate";
@@ -7,11 +5,13 @@ import { boardParams, memberParams } from "../validators/common";
 import {
   addMemberSchema,
   createBoardSchema,
+  updateBackgroundSchema,
   updateBoardSchema,
   updateMemberSchema,
 } from "../validators/board.validators";
 import {
   addMember,
+  background,
   create,
   destroy,
   list,
@@ -20,6 +20,8 @@ import {
   show,
   updateMemberRole,
 } from "../controllers/board.controller";
+import * as lists from "../controllers/list.controller";
+import { createListSchema } from "../validators/list.validators";
 
 export const boardRouter = Router();
 
@@ -33,6 +35,12 @@ boardRouter.patch(
   validate(boardParams, "params"),
   validate(updateBoardSchema),
   rename,
+);
+boardRouter.patch(
+  "/:boardId/background",
+  validate(boardParams, "params"),
+  validate(updateBackgroundSchema),
+  background,
 );
 boardRouter.delete("/:boardId", validate(boardParams, "params"), destroy);
 
@@ -57,11 +65,11 @@ boardRouter.delete(
 boardRouter.get(
   "/:boardId/content",
   validate(boardParams, "params"),
-  lists.content
+  lists.content,
 );
 boardRouter.post(
   "/:boardId/lists",
   validate(boardParams, "params"),
   validate(createListSchema),
-  lists.add
+  lists.add,
 );

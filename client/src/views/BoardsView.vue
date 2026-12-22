@@ -2,6 +2,7 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errorMessage } from '@/lib/api'
+import { findBackground } from '@/lib/backgrounds'
 import { socket } from '@/lib/socket'
 import type { BoardSummary } from '@/types'
 
@@ -88,6 +89,10 @@ onUnmounted(() => {
           :to="{ name: 'board', params: { id: board.id } }"
           class="glass lift block rounded-2xl p-5"
         >
+          <div
+            class="mb-3 h-12 rounded-xl border border-line"
+            :style="{ background: findBackground(board.background).thumb }"
+          />
           <h2 class="truncate text-lg font-semibold">{{ board.title }}</h2>
           <span class="pill mt-3">{{ board.role }}</span>
         </RouterLink>

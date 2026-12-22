@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { VueDraggable } from 'vue-draggable-plus'
 import AddListForm from '@/components/AddListForm.vue'
+import BackgroundModal from '@/components/BackgroundModal.vue'
 import BoardList from '@/components/BoardList.vue'
 import CardModal from '@/components/CardModal.vue'
 import MembersModal from '@/components/MembersModal.vue'
@@ -15,6 +16,7 @@ const store = useBoardStore()
 const boardId = computed(() => String(route.params.id))
 const openCardId = ref<string | null>(null)
 const membersOpen = ref(false)
+const backgroundOpen = ref(false)
 const editingTitle = ref(false)
 const titleDraft = ref('')
 const titleField = ref<HTMLInputElement | null>(null)
@@ -28,6 +30,7 @@ const openCard = computed(() =>
 async function start() {
   openCardId.value = null
   membersOpen.value = false
+  backgroundOpen.value = false
   editingTitle.value = false
   store.unlisten()
   store.reset()
@@ -167,6 +170,14 @@ onUnmounted(() => {
           </button>
           <button type="button" class="btn btn-ghost" @click="membersOpen = true">Members</button>
           <button
+            v-if="store.isAdmin"
+            type="button"
+            class="btn btn-ghost"
+            @click="backgroundOpen = true"
+          >
+            Background
+          </button>
+          <button
             v-if="store.isOwner"
             type="button"
             class="btn btn-ghost"
@@ -217,6 +228,9 @@ onUnmounted(() => {
       </Transition>
       <Transition name="modal">
         <MembersModal v-if="membersOpen && store.board" @close="membersOpen = false" />
+      </Transition>
+      <Transition name="modal">
+        <BackgroundModal v-if="backgroundOpen && store.board" @close="backgroundOpen = false" />
       </Transition>
     </Teleport>
 

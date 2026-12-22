@@ -337,6 +337,20 @@ export const useBoardStore = defineStore('board', () => {
     }
   }
 
+  async function setBackground(id: string) {
+    if (!board.value || board.value.background === id) return
+
+    const previous = board.value.background
+    board.value.background = id
+
+    try {
+      await api.patch(`/boards/${boardId}/background`, { background: id })
+    } catch (err) {
+      if (board.value) board.value.background = previous
+      showNotice(errorMessage(err))
+    }
+  }
+
   const listeners: Record<string, (payload: unknown) => void> = {
     'list:created': (p) => upsertList((p as { list: ListDto }).list),
     'list:updated': (p) => upsertList((p as { list: ListDto }).list),
@@ -360,6 +374,9 @@ export const useBoardStore = defineStore('board', () => {
     'card:deleted': (p) => dropCard((p as { id: string }).id),
     'board:updated': (p) => {
       if (board.value) board.value.title = (p as { title: string }).title
+    },
+    'board:background': (p) => {
+      if (board.value) board.value.background = (p as { background: string }).background
     },
     'board:deleted': () => {
       closed.value = 'deleted'
@@ -455,5 +472,6 @@ export const useBoardStore = defineStore('board', () => {
     inviteMember,
     changeMemberRole,
     removeMember,
+    setBackground,
   }
 })

@@ -16,6 +16,7 @@ const boardSchema = new Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 100 },
     owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    background: { type: String, default: "default" },
     members: { type: [memberSchema], default: [] },
   },
   { timestamps: true },

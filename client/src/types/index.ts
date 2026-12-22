@@ -9,6 +9,7 @@ export interface User {
 export interface BoardSummary {
   id: string
   title: string
+  background: string
   role: Role
 }
 
