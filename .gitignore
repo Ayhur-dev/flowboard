@@ -4,4 +4,3 @@ dist
 *.log
 .DS_Store
 client/backgrounds-src
-client/public/backgrounds
