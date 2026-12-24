@@ -95,7 +95,7 @@ async function onDropped(evt: { item: HTMLElement }) {
         :aria-label="confirming ? 'Confirm deleting this list' : 'Delete list'"
         :title="
           confirming
-            ? `Click again to delete this list and its ${list.cards.length} cards`
+            ? `Tap again to delete this list and its ${list.cards.length} cards`
             : 'Delete list'
         "
         @click="remove"
