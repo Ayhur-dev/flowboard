@@ -11,6 +11,7 @@ import { boardRouter } from "./routes/board.routes";
 import { listRouter } from "./routes/list.routes";
 import { cardRouter } from "./routes/card.routes";
 import { errorHandler, notFound } from "./middleware/errorHandler";
+import compression from "compression";
 
 export const app = express();
 
@@ -26,6 +27,7 @@ const authLimiter = rateLimit({
 });
 
 app.set("trust proxy", 1);
+app.use(compression());
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json({ limit: "10kb" }));
